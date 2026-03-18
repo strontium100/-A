@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<title>思想診断</title>
+
+<style>
+body {
+  font-family: sans-serif;
+  text-align: center;
+  background: #f4f4f4;
+}
+
+#box {
+  background: white;
+  padding: 20px;
+  margin: 50px auto;
+  width: 400px;
+  border-radius: 10px;
+}
+
+button {
+  display: block;
+  margin: 5px auto;
+  padding: 10px;
+  width: 80%;
+}
+
+.bar {
+  width: 100%;
+  height: 20px;
+  background: #ddd;
+  margin: 10px 0;
+}
+
+.fill {
+  height: 100%;
+  width: 50%;
+  background: #4CAF50;
+  transition: 0.5s;
+}
+</style>
+</head>
+
+<body>
+
+<div id="box">
+  <h2 id="question">読み込み中...</h2>
+
+  <button onclick="answer(2)">強く同意する</button>
+  <button onclick="answer(1)">同意する</button>
+  <button onclick="answer(0)">どちらでもない</button>
+  <button onclick="answer(-1)">同意しない</button>
+  <button onclick="answer(-2)">全く同意しない</button>
+</div>
+
+<script>
+
+// ===== 質問 =====
+const questions = [
+  {text:"政府は企業活動を規制すべきだ", axis:"economy", value:-1},
+  {text:"市場は自由であるべきだ", axis:"economy", value:1},
+  {text:"治安維持のため監視は必要", axis:"domestic", value:-1},
+  {text:"表現の自由は守られるべきだ", axis:"domestic", value:1},
+  {text:"国益は最優先されるべき", axis:"diplomacy", value:-1},
+  {text:"国際協力は重要だ", axis:"diplomacy", value:1},
+  {text:"伝統文化は守るべき", axis:"conservative", value:1},
+  {text:"社会は変化すべき", axis:"conservative", value:-1},
+  {text:"政府は個人の自由を尊重すべき", axis:"freedom", value:1},
+  {text:"秩序は自由より重要", axis:"freedom", value:-1},
+  {text:"格差是正は必要", axis:"leftRight", value:-1},
+  {text:"競争は重要", axis:"leftRight", value:1}
+];
+
+// ===== 状態 =====
+let current = 0;
+
+let stats = {
+  economy:0,
+  domestic:0,
+  diplomacy:0,
+  conservative:0,
+  freedom:0,
+  leftRight:0
+};
+
+// ===== 表示 =====
+function showQuestion(){
+  document.getElementById("question").innerText =
+    questions[current].text + " ("+(current+1)+"/"+questions.length+")";
+}
+
+// ===== 回答処理 =====
+function answer(choice){
+  let q = questions[current];
+  stats[q.axis] += q.value * choice;
+
+  current++;
+
+  if(current < questions.length){
+    showQuestion();
+  } else {
+    showResult();
+  }
+}
+
+// ===== パーセンテージ変換 =====
+function toPercent(value){
+  let max = questions.length * 2;
+  return Math.round((value + max) / (2*max) * 100);
+}
+
+// ===== 思想判定 =====
+function getIdeology(){
+  let lr = stats.leftRight;
+  let eco = stats.economy;
+  let dom = stats.domestic;
+
+  if(lr < -5){
+    if(eco < -5 && dom > 0) return "共産主義";
+    if(dom < -5) return "社会独裁主義";
+    return "社会民主主義";
+  }
+
+  if(lr > 5){
+    if(eco > 5 && dom > 0) return "資本民主主義";
+    if(dom < -5) return "全体主義";
+    return "社会資本主義";
+  }
+
+  return "中道主義";
+}
+
+// ===== 結果表示 =====
+function showResult(){
+
+  document.getElementById("box").innerHTML = `
+    <h2>診断結果</h2>
+    <h3>${getIdeology()}</h3>
+
+    <p>左右</p>
+    <div class="bar"><div class="fill" style="width:${toPercent(stats.leftRight)}%"></div></div>
+
+    <p>経済（社会主義→資本主義）</p>
+    <div class="bar"><div class="fill" style="width:${toPercent(stats.economy)}%"></div></div>
+
+    <p>外交（協調→強硬）</p>
+    <div class="bar"><div class="fill" style="width:${toPercent(stats.diplomacy)}%"></div></div>
+
+    <p>内政（民主→独裁）</p>
+    <div class="bar"><div class="fill" style="width:${toPercent(stats.domestic)}%"></div></div>
+
+    <p>保守（進歩→保守）</p>
+    <div class="bar"><div class="fill" style="width:${toPercent(stats.conservative)}%"></div></div>
+
+    <p>自由（制限→自由）</p>
+    <div class="bar"><div class="fill" style="width:${toPercent(stats.freedom)}%"></div></div>
+  `;
+}
+
+// 初期表示
+showQuestion();
+
+</script>
+
+</body>
+</html>
