@@ -8,14 +8,15 @@
 body {
   font-family: sans-serif;
   text-align: center;
-  background: #f4f4f4;
+  background: #111;
+  color: #fff;
 }
 
 #box {
-  background: white;
+  background: #222;
   padding: 20px;
-  margin: 50px auto;
-  width: 400px;
+  margin: 40px auto;
+  width: 500px;
   border-radius: 10px;
 }
 
@@ -24,18 +25,25 @@ button {
   margin: 5px auto;
   padding: 10px;
   width: 80%;
+  background: #333;
+  color: white;
+  border: none;
+  border-radius: 5px;
+}
+
+button:hover {
+  background: #555;
 }
 
 .bar {
   width: 100%;
   height: 20px;
-  background: #ddd;
+  background: #444;
   margin: 10px 0;
 }
 
 .fill {
   height: 100%;
-  width: 50%;
   background: #4CAF50;
   transition: 0.5s;
 }
@@ -45,33 +53,130 @@ button {
 <body>
 
 <div id="box">
-  <h2 id="question">読み込み中...</h2>
+  <h1>思想診断</h1>
+  <h3 id="question">開始ボタンを押してください</h3>
 
-  <button onclick="answer(2)">強く同意する</button>
-  <button onclick="answer(1)">同意する</button>
-  <button onclick="answer(0)">どちらでもない</button>
-  <button onclick="answer(-1)">同意しない</button>
-  <button onclick="answer(-2)">全く同意しない</button>
+  <button onclick="start()">開始</button>
+
+  <div id="answers" style="display:none;">
+    <button onclick="answer(2)">強く同意する</button>
+    <button onclick="answer(1)">同意する</button>
+    <button onclick="answer(0)">どちらでもない</button>
+    <button onclick="answer(-1)">同意しない</button>
+    <button onclick="answer(-2)">全く同意しない</button>
+  </div>
 </div>
 
 <script>
 
-// ===== 質問 =====
 const questions = [
-  {text:"政府は企業活動を規制すべきだ", axis:"economy", value:-1},
-  {text:"市場は自由であるべきだ", axis:"economy", value:1},
-  {text:"治安維持のため監視は必要", axis:"domestic", value:-1},
-  {text:"表現の自由は守られるべきだ", axis:"domestic", value:1},
-  {text:"国益は最優先されるべき", axis:"diplomacy", value:-1},
-  {text:"国際協力は重要だ", axis:"diplomacy", value:1},
-  {text:"伝統文化は守るべき", axis:"conservative", value:1},
-  {text:"社会は変化すべき", axis:"conservative", value:-1},
-  {text:"政府は個人の自由を尊重すべき", axis:"freedom", value:1},
-  {text:"秩序は自由より重要", axis:"freedom", value:-1},
-  {text:"格差是正は必要", axis:"leftRight", value:-1},
-  {text:"競争は重要", axis:"leftRight", value:1}
-];
 
+/* 経済 */
+{text:"政府は企業活動を規制すべきだ",axis:"economy",value:-1},
+{text:"富の再分配は必要だ",axis:"economy",value:-1},
+{text:"市場は基本的に自由であるべきだ",axis:"economy",value:1},
+{text:"公共サービスは国営が望ましい",axis:"economy",value:-1},
+{text:"民間の競争が社会を発展させる",axis:"economy",value:1},
+{text:"市場が自由であるほど豊かになる",axis:"economy",value:1},
+{text:"政府は市場に対する大きな権限を持つべきである",axis:"economy",value:-1},
+{text:"政府による市場操作は危険である",axis:"economy",value:1},
+{text:"緊急事態には政府が市場に介入する義務がある",axis:"economy",value:-1},
+{text:"必要に応じた受取より成果による受取が望ましい",axis:"economy",value:1},
+{text:"新企業の参入のために法人税は優遇すべきである",axis:"economy",value:1},
+{text:"強い企業が国の経済を引っ張っていく",axis:"economy",value:1},
+{text:"民衆に税金を求めるべきではない",axis:"economy",value:1},
+{text:"公共物は政府が保有管理するべきである",axis:"economy",value:-1},
+{text:"不安定な市場価格より不変の計画経済の統制価格が良い",axis:"economy",value:-1},
+{text:"政府による財政は財政赤字の解消を最優先すべき",axis:"economy",value:1},
+{text:"強い企業に経済が集まることは良いことだ",axis:"economy",value:1},
+{text:"赤字国債はどんな状態であれ0を目指すべき",axis:"economy",value:1},
+{text:"経済の成長には政府による財政支援が必須である",axis:"economy",value:-1},
+{text:"関税は自国を守るものだ",axis:"economy",value:-1},
+{text:"公共的職業も経済サイクルに含まれていくべき",axis:"economy",value:1},
+{text:"政府は人員確保のための職業の誘導を行うべき",axis:"economy",value:-1},
+{text:"見えざる手は信頼されるべきではない",axis:"economy",value:-1},
+
+/* 内政 */
+{text:"治安維持のため監視は必要",axis:"domestic",value:-1},
+{text:"表現の自由は制限されるべきでない",axis:"domestic",value:1},
+{text:"国家は秩序を最優先すべき",axis:"domestic",value:-1},
+{text:"公務員には社員と同じくストライキを起こせるようにするべき",axis:"domestic",value:1},
+{text:"無政府の状態が有政府より優れている",axis:"domestic",value:1},
+{text:"緊急時は権利制限もやむを得ない",axis:"domestic",value:-1},
+{text:"政府の権力は強ければ強いほどいい",axis:"domestic",value:-1},
+{text:"政府は常に多数派の意見に従うべきである",axis:"domestic",value:1},
+{text:"トップダウンよりボトムアップの方が望ましい",axis:"domestic",value:1},
+{text:"民衆は時により愚かな決断を下す",axis:"domestic",value:-1},
+{text:"有能な指導者であれば民主主義ではなく独裁でも良い",axis:"domestic",value:-1},
+{text:"政府こそが民衆の生活を脅かす",axis:"domestic",value:1},
+{text:"国家による監視は秩序を守る最適な一手だ",axis:"domestic",value:-1},
+{text:"政府による公安組織より民間の公安組織を望む",axis:"domestic",value:1},
+{text:"公安は民衆の自由を脅かす",axis:"domestic",value:1},
+{text:"民衆が認めれば権力者に全権委託するべき",axis:"domestic",value:-1},
+{text:"宗教が政治的権力を持つべきではない",axis:"domestic",value:1},
+{text:"宗教は国家の下で広く権威を持つべき",axis:"domestic",value:-1},
+{text:"ブルジョワジーよりプロレタリアの方が権利を強くするべき",axis:"leftRight",value:-1},
+{text:"戦争では祖国に属するべきである",axis:"domestic",value:-1},
+{text:"二党制で政権交代が起きなければ独裁と同義である",axis:"domestic",value:1},
+{text:"議会から政府は完全に独立するべきである",axis:"domestic",value:-1},
+{text:"政権交代こそ最も有効な改革だ",axis:"domestic",value:1},
+{text:"普通選挙ではなく制限選挙が望ましい",axis:"domestic",value:-1},
+{text:"SNSは新聞やテレビに変わる情報源である",axis:"domestic",value:1},
+
+/* 外交 */
+{text:"国益は最優先されるべき",axis:"diplomacy",value:-1},
+{text:"国際協力は重要だ",axis:"diplomacy",value:1},
+{text:"軍事力は外交の一部である",axis:"diplomacy",value:-1},
+{text:"他国への干渉は避けるべき",axis:"diplomacy",value:1},
+{text:"同盟関係は不可欠",axis:"diplomacy",value:-1},
+{text:"移民は自国に迎え入れるべきである",axis:"diplomacy",value:1},
+{text:"国際連合は維持すべきである",axis:"diplomacy",value:1},
+{text:"各国の武力行使は政府として批判すべき",axis:"diplomacy",value:1},
+{text:"戦争は理由がどうであれ始めた側が悪い",axis:"diplomacy",value:1},
+{text:"政府は自国民のみならず他国民をも守るべき",axis:"diplomacy",value:1},
+{text:"他国の政府とその民衆は別である",axis:"diplomacy",value:1},
+{text:"外国ではその国のルールに従うべき",axis:"diplomacy",value:1},
+{text:"軍事費は無駄な支出である",axis:"diplomacy",value:1},
+{text:"棍棒外交は有効な外交手段のひとつである",axis:"diplomacy",value:-1},
+{text:"世界的研究機関を支持する",axis:"diplomacy",value:1},
+{text:"EUのような地域統合を求める",axis:"diplomacy",value:1},
+{text:"SNSによる民間干渉は危険である",axis:"diplomacy",value:-1},
+{text:"国境は解放されているべきである",axis:"diplomacy",value:1},
+
+/* 保守 */
+{text:"伝統文化は守るべき",axis:"conservative",value:1},
+{text:"社会は変化すべき",axis:"conservative",value:-1},
+{text:"家族制度は維持されるべき",axis:"conservative",value:1},
+{text:"新しい価値観を受け入れるべき",axis:"conservative",value:-1},
+{text:"過去の制度を尊重するべき",axis:"conservative",value:1},
+{text:"今の世界は男女平等ではなく女尊男卑である",axis:"conservative",value:1},
+{text:"外国の民族も望めば自国民として迎え入れるべき",axis:"conservative",value:-1},
+{text:"我々の文化は素晴らしい",axis:"conservative",value:1},
+{text:"文化に優劣はない",axis:"conservative",value:-1},
+{text:"宗教に価値はない",axis:"conservative",value:-1},
+{text:"文化は時代に合わせ変化すべき",axis:"conservative",value:-1},
+{text:"技術革新に伝統は不要",axis:"conservative",value:-1},
+{text:"急激な転換は国家にとって危険",axis:"conservative",value:1},
+{text:"政府に対する革命は有効",axis:"conservative",value:-1},
+{text:"環境保護は最重要課題",axis:"conservative",value:-1},
+{text:"技術革新だけでは人類は危機に陥る",axis:"conservative",value:1},
+
+/* 自由 */
+{text:"消極的自由が望ましい",axis:"freedom",value:1},
+{text:"政府は個人の自由を最大限尊重すべき",axis:"freedom",value:1},
+{text:"公共の福祉のため自由制限は必要",axis:"freedom",value:-1},
+{text:"検閲はどんな情報でもしてはならない",axis:"freedom",value:1},
+{text:"法律は個人の自由を阻害する",axis:"freedom",value:1},
+{text:"秩序より自由を尊重すべき",axis:"freedom",value:1},
+{text:"自由を求めるのは我儘だ",axis:"freedom",value:-1},
+{text:"格差は努力不足の結果",axis:"leftRight",value:1},
+{text:"平等撤廃は無駄な措置",axis:"leftRight",value:1},
+{text:"ポジティブアクションは是正として肯定",axis:"leftRight",value:-1},
+{text:"消極的自由は他人に迷惑",axis:"freedom",value:-1},
+{text:"平等のために介入すべき",axis:"leftRight",value:-1},
+{text:"身分は権利に関係ない",axis:"freedom",value:1}
+
+];
 // ===== 状態 =====
 let current = 0;
 
@@ -84,13 +189,20 @@ let stats = {
   leftRight:0
 };
 
+// ===== 開始 =====
+function start(){
+  document.querySelector("button").style.display = "none";
+  document.getElementById("answers").style.display = "block";
+  showQuestion();
+}
+
 // ===== 表示 =====
 function showQuestion(){
   document.getElementById("question").innerText =
     questions[current].text + " ("+(current+1)+"/"+questions.length+")";
 }
 
-// ===== 回答処理 =====
+// ===== 回答 =====
 function answer(choice){
   let q = questions[current];
   stats[q.axis] += q.value * choice;
@@ -104,7 +216,7 @@ function answer(choice){
   }
 }
 
-// ===== パーセンテージ変換 =====
+// ===== %変換 =====
 function toPercent(value){
   let max = questions.length * 2;
   return Math.round((value + max) / (2*max) * 100);
@@ -112,54 +224,63 @@ function toPercent(value){
 
 // ===== 思想判定 =====
 function getIdeology(){
+
   let lr = stats.leftRight;
   let eco = stats.economy;
   let dom = stats.domestic;
 
+  // 左
   if(lr < -5){
     if(eco < -5 && dom > 0) return "共産主義";
     if(dom < -5) return "社会独裁主義";
+    if(eco > 0) return "市場社会主義";
     return "社会民主主義";
   }
 
+  // 右
   if(lr > 5){
     if(eco > 5 && dom > 0) return "資本民主主義";
     if(dom < -5) return "全体主義";
+    if(dom < -10) return "国家社会主義";
     return "社会資本主義";
+  }
+
+  // 中道
+  if(Math.abs(lr) <= 5){
+    if(eco > 5) return "新自由主義";
+    if(eco < -5) return "中道マルクス主義";
+    return "古典的自由主義";
   }
 
   return "中道主義";
 }
 
-// ===== 結果表示 =====
+// ===== 結果 =====
 function showResult(){
 
   document.getElementById("box").innerHTML = `
-    <h2>診断結果</h2>
-    <h3>${getIdeology()}</h3>
+    <h1>思想診断</h1>
+    <h2>${getIdeology()}</h2>
 
-    <p>左右</p>
+    <p>左派 ← ${toPercent(stats.leftRight)}% → 右派</p>
     <div class="bar"><div class="fill" style="width:${toPercent(stats.leftRight)}%"></div></div>
 
-    <p>経済（社会主義→資本主義）</p>
+    <p>社会主義 ← ${toPercent(stats.economy)}% → 資本主義</p>
     <div class="bar"><div class="fill" style="width:${toPercent(stats.economy)}%"></div></div>
 
-    <p>外交（協調→強硬）</p>
+    <p>協調 ← ${toPercent(stats.diplomacy)}% → 強硬</p>
     <div class="bar"><div class="fill" style="width:${toPercent(stats.diplomacy)}%"></div></div>
 
-    <p>内政（民主→独裁）</p>
+    <p>民主 ← ${toPercent(stats.domestic)}% → 独裁</p>
     <div class="bar"><div class="fill" style="width:${toPercent(stats.domestic)}%"></div></div>
 
-    <p>保守（進歩→保守）</p>
+    <p>進歩 ← ${toPercent(stats.conservative)}% → 保守</p>
     <div class="bar"><div class="fill" style="width:${toPercent(stats.conservative)}%"></div></div>
 
-    <p>自由（制限→自由）</p>
+    <p>制限 ← ${toPercent(stats.freedom)}% → 自由</p>
     <div class="bar"><div class="fill" style="width:${toPercent(stats.freedom)}%"></div></div>
   `;
 }
-
-// 初期表示
-showQuestion();
 
 </script>
 
